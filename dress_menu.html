@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="DRESS Menu">
+<title>DRESS | hair menu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Noto+Sans+JP:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --brown: #4a3f32;
+    --brown-light: #8c7b62;
+    --cream: #f7f3ee;
+    --cream-dark: #ede8e0;
+    --text: #2c2520;
+    --text-muted: #8a7f74;
+    --border: rgba(74,63,50,0.15);
+    --border-hover: rgba(74,63,50,0.35);
+    --selected-bg: #f0ebe3;
+    --white: #ffffff;
+    --cart-h: 80px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--cream);
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* ─── LAYOUT ─── */
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--white);
+    border-bottom: 0.5px solid var(--border);
+    padding: 20px 28px 16px;
+    flex-shrink: 0;
+  }
+
+  .salon-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    color: var(--brown);
+    line-height: 1;
+  }
+
+  .salon-sub {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  /* ─── TABS ─── */
+  .tabs-wrap {
+    background: var(--white);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 28px;
+    flex-shrink: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 10px 0;
+    width: max-content;
+  }
+
+  .tab {
+    padding: 9px 20px;
+    border-radius: 999px;
+    border: 0.5px solid var(--border-hover);
+    font-size: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.18s;
+    white-space: nowrap;
+    -webkit-appearance: none;
+  }
+
+  .tab.active {
+    background: var(--brown);
+    color: #f5f0e8;
+    border-color: var(--brown);
+  }
+
+  /* ─── SCROLL AREA ─── */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 28px calc(var(--cart-h) + 20px);
+  }
+
+  /* ─── PANEL ─── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .menu-title-row { margin-bottom: 16px; }
+  .accent-line { width: 24px; height: 2px; background: var(--brown-light); border-radius: 2px; margin-bottom: 6px; }
+  .menu-title { font-size: 20px; font-weight: 500; letter-spacing: 0.06em; color: var(--text); }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin: 20px 0 8px;
+    padding-left: 10px;
+    border-left: 2px solid var(--brown-light);
+  }
+
+  .items { display: grid; gap: 8px; }
+
+  /* ─── ITEM ─── */
+  .item {
+    background: var(--white);
+    border: 0.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-user-select: none;
+    user-select: none;
+    min-height: 56px;
+  }
+
+  .item:active { transform: scale(0.985); }
+
+  .item.selected {
+    background: var(--selected-bg);
+    border-color: var(--brown-light);
+  }
+
+  .item-name {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .item-price {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    flex-shrink: 0;
+    margin-right: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .item-check {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-hover);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    background: transparent;
+  }
+
+  .item.selected .item-check {
+    background: var(--brown);
+    border-color: var(--brown);
+  }
+
+  .item.selected .item-check::after {
+    content: '';
+    display: block;
+    width: 7px;
+    height: 11px;
+    border-right: 2px solid #f5f0e8;
+    border-bottom: 2px solid #f5f0e8;
+    transform: rotate(45deg) translate(-1px,-1px);
+  }
+
+  /* ─── FOOTER NOTE ─── */
+  .footer-note {
+    margin-top: 24px;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    padding-bottom: 4px;
+  }
+
+  /* ─── CART BAR ─── */
+  #cartBar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: var(--cart-h);
+    background: var(--white);
+    border-top: 0.5px solid var(--border-hover);
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+    gap: 16px;
+    z-index: 100;
+  }
+
+  .cart-empty {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+
+  .cart-summary {
+    display: none;
+    flex: 1;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cart-summary.visible { display: flex; }
+
+  .cart-tags {
+    flex: 1;
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .cart-tag {
+    font-size: 11px;
+    background: var(--cream);
+    border: 0.5px solid var(--border-hover);
+    border-radius: 999px;
+    padding: 4px 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+  }
+
+  .cart-tag-more {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .cart-total-block { flex-shrink: 0; text-align: right; }
+  .cart-total-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.05em; }
+  .cart-total-amount { font-size: 22px; font-weight: 500; color: var(--brown); letter-spacing: 0.02em; }
+
+  .cart-reset {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 0.5px solid var(--border-hover);
+    background: transparent;
+    -webkit-appearance: none;
+    transition: background 0.15s;
+  }
+
+  .cart-reset:active { background: var(--cream); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="salon-name">DRESS</div>
+    <div class="salon-sub">hair menu</div>
+  </header>
+
+  <div class="tabs-wrap">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="cut">カット</button>
+      <button class="tab" data-tab="color">カラー</button>
+      <button class="tab" data-tab="perm">パーマ</button>
+      <button class="tab" data-tab="straight">ストレート</button>
+      <button class="tab" data-tab="treatment">トリートメント</button>
+      <button class="tab" data-tab="spa">ヘッドスパ</button>
+      <button class="tab" data-tab="set">セット</button>
+    </div>
+  </div>
+
+  <div class="scroll-area" id="scrollArea">
+
+    <!-- カット -->
+    <div id="cut" class="panel active">
+      <div class="menu-title-row"><div class="accent-line"></div><div class="menu-title">カット</div></div>
+      <div class="items">
+        <div class="item" data-price="5800" data-name="カット&クレンジングスパ"><div class="item-name">カット&クレンジングスパ</div><div class="item-price">¥5,800</div><div class="item-check"></div></div>
+        <div class="item" data-price="4800" data-name="カット"><div class="item-name">カット</div><div class="item-price">¥4,800</div><div class="item-check"></div></div>
+        <div class="item" data-price="4320" data-name="大学・専門学生"><div class="item-name">大学・専門学生</div><div class="item-price">¥4,320</div><div class="item-check"></div></div>
+        <div class="item" data-price="3600" data-name="高校生以下"><div class="item-name">高校生以下</div><div class="item-price">¥3,600</div><div class="item-check"></div></div>
+        <div class="item" data-price="3000" data-name="幼児"><div class="item-name">幼児</div><div class="item-price">¥3,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="1000" data-name="前髪カット"><div class="item-name">前髪カット</div><div class="item-price">¥1,000</div><div class="item-check"></div></div>
+      </div>
+    </div>
+
+    <!-- カラー -->
+    <div id="color" class="panel">
+      <div class="menu-title-row"><div class="accent-line"></div><div class="menu-title">カラー</div></div>
+      <div class="section-label">ベーシック</div>
+      <div class="items">
+        <div class="item" data-price="6300" data-name="カラー S"><div class="item-name">カラー S</div><div class="item-price">¥6,300</div><div class="item-check"></div></div>
+        <div class="item" data-price="11300" data-name="Wカラー"><div class="item-name">Wカラー</div><div class="item-price">¥11,300</div><div class="item-check"></div></div>
+        <div class="item" data-price="6800" data-name="マニキュア M"><div class="item-name">マニキュア M</div><div class="item-price">¥6,800</div><div class="item-check"></div></div>
+        <div class="item" data-price="7300" data-name="マニキュア L"><div class="item-name">マニキュア L</div><div class="item-price">¥7,300</div><div class="item-check"></div></div>
+        <div class="item" data-price="3300" data-name="トナー S"><div class="item-name">トナー S</div><div class="item-price">¥3,300</div><div class="item-check"></div></div>
+        <div class="item" data-price="1000" data-name="ホイル（1枚）"><div class="item-name">ホイル（1枚）</div><div class="item-price">¥1,000</div><div class="item-check"></div></div>
+      </div>
+      <div class="section-label">3Dカラー・ホイルワーク</div>
+      <div class="items">
+        <div class="item" data-price="3500" data-name="3Dカラー（ホイルワーク）"><div class="item-name">3Dカラー（ホイルワーク）</div><div class="item-price">¥3,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="13500" data-name="3D＋オンカラー S"><div class="item-name">3D＋オンカラー S</div><div class="item-price">¥13,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="14500" data-name="3D＋オンカラー M"><div class="item-name">3D＋オンカラー M</div><div class="item-price">¥14,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="15500" data-name="3D＋オンカラー L"><div class="item-name">3D＋オンカラー L</div><div class="item-price">¥15,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="16500" data-name="3D＋オンカラー LL"><div class="item-name">3D＋オンカラー LL</div><div class="item-price">¥16,500</div><div class="item-check"></div></div>
+      </div>
+      <div class="section-label">ブリーチ</div>
+      <div class="items">
+        <div class="item" data-price="8500" data-name="ブリーチ S"><div class="item-name">ブリーチ S</div><div class="item-price">¥8,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="6500" data-name="ブリーチ ハチ下 S"><div class="item-name">ブリーチ ハチ下 S</div><div class="item-price">¥6,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="7500" data-name="ブリーチリタッチ"><div class="item-name">ブリーチリタッチ</div><div class="item-price">¥7,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="16500" data-name="ブリーチonカラー S"><div class="item-name">ブリーチonカラー S</div><div class="item-price">¥16,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="17500" data-name="ブリーチonカラー M"><div class="item-name">ブリーチonカラー M</div><div class="item-price">¥17,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="18500" data-name="ブリーチonカラー L"><div class="item-name">ブリーチonカラー L</div><div class="item-price">¥18,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="19500" data-name="ブリーチonカラー LL"><div class="item-name">ブリーチonカラー LL</div><div class="item-price">¥19,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="22500" data-name="Wブリーチ ON カラー S"><div class="item-name">Wブリーチ ON カラー S</div><div class="item-price">¥22,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="14500" data-name="ブリーチリタッチonカラー S"><div class="item-name">ブリーチリタッチonカラー S</div><div class="item-price">¥14,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="15000" data-name="ブリーチリタッチonカラー M"><div class="item-name">ブリーチリタッチonカラー M</div><div class="item-price">¥15,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="15500" data-name="ブリーチリタッチonカラー L"><div class="item-name">ブリーチリタッチonカラー L</div><div class="item-price">¥15,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="16500" data-name="ブリーチリタッチonカラー LL"><div class="item-name">ブリーチリタッチonカラー LL</div><div class="item-price">¥16,500</div><div class="item-check"></div></div>
+      </div>
+      <div class="section-label">ハイライト・グラデーション</div>
+      <div class="items">
+        <div class="item" data-price="7300" data-name="ハイライト（ブリーチなし）"><div class="item-name">ハイライト（ブリーチなし）</div><div class="item-price">¥7,300</div><div class="item-check"></div></div>
+        <div class="item" data-price="7500" data-name="ハイライト（ブリーチ）"><div class="item-name">ハイライト（ブリーチ）</div><div class="item-price">¥7,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="5500" data-name="グラデーション S"><div class="item-name">グラデーション S</div><div class="item-price">¥5,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="2300" data-name="セクションカラー S・M"><div class="item-name">セクションカラー S・M</div><div class="item-price">¥2,300</div><div class="item-check"></div></div>
+        <div class="item" data-price="3300" data-name="セクションカラー L・LL"><div class="item-name">セクションカラー L・LL</div><div class="item-price">¥3,300</div><div class="item-check"></div></div>
+      </div>
+      <div class="section-label">アンブレラ・フェイスフレーミング</div>
+      <div class="items">
+        <div class="item" data-price="4500" data-name="アンブレラ S"><div class="item-name">アンブレラ S</div><div class="item-price">¥4,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="5000" data-name="アンブレラ M"><div class="item-name">アンブレラ M</div><div class="item-price">¥5,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="5500" data-name="アンブレラ L"><div class="item-name">アンブレラ L</div><div class="item-price">¥5,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="6000" data-name="アンブレラ LL"><div class="item-name">アンブレラ LL</div><div class="item-price">¥6,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="4000" data-name="インナーカラー"><div class="item-name">インナーカラー</div><div class="item-price">¥4,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="4000" data-name="イヤリングカラー"><div class="item-name">イヤリングカラー</div><div class="item-price">¥4,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="4500" data-name="耳下カラー"><div class="item-name">耳下カラー</div><div class="item-price">¥4,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="8000" data-name="フェイスフレーミングのみ S・M"><div class="item-name">フェイスフレーミングのみ S・M</div><div class="item-price">¥8,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="9000" data-name="フェイスフレーミングのみ L・LL"><div class="item-name">フェイスフレーミングのみ L・LL</div><div class="item-price">¥9,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="10500" data-name="フェイスフレーミング S"><div class="item-name">フェイスフレーミング S</div><div class="item-price">¥10,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="11000" data-name="フェイスフレーミング M"><div class="item-name">フェイスフレーミング M</div><div class="item-price">¥11,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="11500" data-name="フェイスフレーミング L"><div class="item-name">フェイスフレーミング L</div><div class="item-price">¥11,500</div><div class="item-check"></div></div>
+      </div>
+    </div>
+
+    <!-- パーマ -->
+    <div id="perm" class="panel">
+      <div class="menu-title-row"><div class="accent-line"></div><div class="menu-title">パーマ</div></div>
+      <div class="section-label">ベーシックパーマ</div>
+      <div class="items">
+        <div class="item" data-price="10000" data-name="ベーシックパーマ S"><div class="item-name">ベーシックパーマ S</div><div class="item-price">¥10,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="10500" data-name="ベーシックパーマ M"><div class="item-name">ベーシックパーマ M</div><div class="item-price">¥10,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="11000" data-name="ベーシックパーマ L"><div class="item-name">ベーシックパーマ L</div><div class="item-price">¥11,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="11500" data-name="ベーシックパーマ LL"><div class="item-name">ベーシックパーマ LL</div><div class="item-price">¥11,500</div><div class="item-check"></div></div>
+      </div>
+      <div class="section-label">デザインパーマ</div>
+      <div class="items">
+        <div class="item" data-price="11000" data-name="デザインパーマ S"><div class="item-name">デザインパーマ S</div><div class="item-price">¥11,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="11500" data-name="デザインパーマ M"><div class="item-name">デザインパーマ M</div><div class="item-price">¥11,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="12000" data-name="デザインパーマ L"><div class="item-name">デザインパーマ L</div><div class="item-price">¥12,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="12500" data-name="デザインパーマ LL"><div class="item-name">デザインパーマ LL</div><div class="item-price">¥12,500</div><div class="item-check"></div></div>
+      </div>
+      <div class="section-label">デジタルパーマ</div>
+      <div class="items">
+        <div class="item" data-price="13000" data-name="デジタルパーマ S"><div class="item-name">デジタルパーマ S</div><div class="item-price">¥13,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="13500" data-name="デジタルパーマ M"><div class="item-name">デジタルパーマ M</div><div class="item-price">¥13,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="14000" data-name="デジタルパーマ L"><div class="item-name">デジタルパーマ L</div><div class="item-price">¥14,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="14500" data-name="デジタルパーマ LL"><div class="item-name">デジタルパーマ LL</div><div class="item-price">¥14,500</div><div class="item-check"></div></div>
+      </div>
+      <div class="section-label">その他</div>
+      <div class="items">
+        <div class="item" data-price="4000" data-name="ポイントパーマ"><div class="item-name">ポイントパーマ</div><div class="item-price">¥4,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="12000" data-name="ツイスト・スパイラルパーマ"><div class="item-name">ツイスト・スパイラルパーマ</div><div class="item-price">¥12,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="13000" data-name="ツイストスパイラルパーマ"><div class="item-name">ツイストスパイラルパーマ</div><div class="item-price">¥13,000</div><div class="item-check"></div></div>
+      </div>
+    </div>
+
+    <!-- ストレート -->
+    <div id="straight" class="panel">
+      <div class="menu-title-row"><div class="accent-line"></div><div class="menu-title">ストレート</div></div>
+      <div class="section-label">縮毛矯正</div>
+      <div class="items">
+        <div class="item" data-price="13000" data-name="縮毛リタッチ（3ヶ月）"><div class="item-name">縮毛リタッチ（3ヶ月）</div><div class="item-price">¥13,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="16000" data-name="縮毛矯正 S"><div class="item-name">縮毛矯正 S</div><div class="item-price">¥16,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="17000" data-name="縮毛矯正 M"><div class="item-name">縮毛矯正 M</div><div class="item-price">¥17,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="18000" data-name="縮毛矯正 L"><div class="item-name">縮毛矯正 L</div><div class="item-price">¥18,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="19000" data-name="縮毛矯正 LL"><div class="item-name">縮毛矯正 LL</div><div class="item-price">¥19,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="4000" data-name="フロントストレート"><div class="item-name">フロントストレート</div><div class="item-price">¥4,000</div><div class="item-check"></div></div>
+      </div>
+      <div class="section-label">その他</div>
+      <div class="items">
+        <div class="item" data-price="22000" data-name="ストレートカール"><div class="item-name">ストレートカール</div><div class="item-price">¥22,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="5000" data-name="ポイントストレート"><div class="item-name">ポイントストレート</div><div class="item-price">¥5,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="13000" data-name="テクスチャー S"><div class="item-name">テクスチャー S</div><div class="item-price">¥13,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="14000" data-name="テクスチャー M"><div class="item-name">テクスチャー M</div><div class="item-price">¥14,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="15000" data-name="テクスチャー L"><div class="item-name">テクスチャー L</div><div class="item-price">¥15,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="16000" data-name="テクスチャー LL"><div class="item-name">テクスチャー LL</div><div class="item-price">¥16,000</div><div class="item-check"></div></div>
+      </div>
+    </div>
+
+    <!-- トリートメント -->
+    <div id="treatment" class="panel">
+      <div class="menu-title-row"><div class="accent-line"></div><div class="menu-title">トリートメント</div></div>
+      <div class="items">
+        <div class="item" data-price="8000" data-name="コモレビ"><div class="item-name">コモレビ</div><div class="item-price">¥8,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="8000" data-name="髪質ケアトリートメント"><div class="item-name">髪質ケアトリートメント</div><div class="item-price">¥8,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="4500" data-name="シャメンヌ"><div class="item-name">シャメンヌ</div><div class="item-price">¥4,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="3500" data-name="ルベルワン"><div class="item-name">ルベルワン</div><div class="item-price">¥3,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="2500" data-name="クイック"><div class="item-name">クイック</div><div class="item-price">¥2,500</div><div class="item-check"></div></div>
+      </div>
+    </div>
+
+    <!-- ヘッドスパ -->
+    <div id="spa" class="panel">
+      <div class="menu-title-row"><div class="accent-line"></div><div class="menu-title">ヘッドスパ</div></div>
+      <div class="items">
+        <div class="item" data-price="4500" data-name="SPA"><div class="item-name">SPA</div><div class="item-price">¥4,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="6500" data-name="SPA ロング"><div class="item-name">SPA ロング</div><div class="item-price">¥6,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="1000" data-name="クレイスパ クイック"><div class="item-name">クレイスパ クイック</div><div class="item-price">¥1,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="2000" data-name="クレイスパ"><div class="item-name">クレイスパ</div><div class="item-price">¥2,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="3500" data-name="スパ＋トリートメント クイック"><div class="item-name">スパ＋トリートメント クイック</div><div class="item-price">¥3,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="8000" data-name="スパ＋トリートメント"><div class="item-name">スパ＋トリートメント</div><div class="item-price">¥8,000</div><div class="item-check"></div></div>
+      </div>
+    </div>
+
+    <!-- セット -->
+    <div id="set" class="panel">
+      <div class="menu-title-row"><div class="accent-line"></div><div class="menu-title">セット</div></div>
+      <div class="items">
+        <div class="item" data-price="2500" data-name="シャンプー・ブロー（3,000円未満）"><div class="item-name">シャンプー・ブロー（3,000円未満）</div><div class="item-price">¥2,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="1500" data-name="シャンプー・ブロー（5,000円未満）"><div class="item-name">シャンプー・ブロー（5,000円未満）</div><div class="item-price">¥1,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="1000" data-name="ブロー（5,000円以上）"><div class="item-name">ブロー（5,000円以上）</div><div class="item-price">¥1,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="1500" data-name="ブロー・スタイリング"><div class="item-name">ブロー・スタイリング</div><div class="item-price">¥1,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="3500" data-name="ハーフアップ"><div class="item-name">ハーフアップ</div><div class="item-price">¥3,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="4500" data-name="セット"><div class="item-name">セット</div><div class="item-price">¥4,500</div><div class="item-check"></div></div>
+        <div class="item" data-price="8000" data-name="七五三 3・5歳"><div class="item-name">七五三 3・5歳</div><div class="item-price">¥8,000</div><div class="item-check"></div></div>
+        <div class="item" data-price="12000" data-name="七五三 7歳"><div class="item-name">七五三 7歳</div><div class="item-price">¥12,000</div><div class="item-check"></div></div>
+      </div>
+    </div>
+
+    <div class="footer-note">価格はすべて税別です。髪の長さ・量によって変動する場合がございます。</div>
+  </div><!-- /scroll-area -->
+
+  <!-- CART BAR -->
+  <div id="cartBar">
+    <div class="cart-empty" id="cartEmpty">メニューをタップして合計を確認できます</div>
+    <div class="cart-summary" id="cartSummary">
+      <div class="cart-tags" id="cartTags"></div>
+      <div class="cart-total-block">
+        <div class="cart-total-label">合計（税別）</div>
+        <div class="cart-total-amount" id="cartTotal">¥0</div>
+      </div>
+      <button class="cart-reset" id="cartReset">リセット</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+const selected = new Map();
+
+function updateCart() {
+  const empty = document.getElementById('cartEmpty');
+  const summary = document.getElementById('cartSummary');
+  const tags = document.getElementById('cartTags');
+  const total = document.getElementById('cartTotal');
+
+  if (selected.size === 0) {
+    empty.style.display = '';
+    summary.classList.remove('visible');
+    return;
+  }
+  empty.style.display = 'none';
+  summary.classList.add('visible');
+
+  tags.innerHTML = '';
+  let sum = 0;
+  const entries = [...selected.entries()];
+  const maxTags = 3;
+
+  entries.forEach(([name, price], i) => {
+    sum += price;
+    if (i < maxTags) {
+      const tag = document.createElement('div');
+      tag.className = 'cart-tag';
+      tag.title = name;
+      tag.textContent = name;
+      tags.appendChild(tag);
+    }
+  });
+
+  if (entries.length > maxTags) {
+    const more = document.createElement('div');
+    more.className = 'cart-tag-more';
+    more.textContent = '+' + (entries.length - maxTags) + '件';
+    tags.appendChild(more);
+  }
+
+  total.textContent = '¥' + sum.toLocaleString();
+}
+
+document.querySelectorAll('.item').forEach(item => {
+  item.addEventListener('click', () => {
+    const name = item.dataset.name;
+    const price = parseInt(item.dataset.price);
+    if (selected.has(name)) {
+      selected.delete(name);
+      item.classList.remove('selected');
+    } else {
+      selected.set(name, price);
+      item.classList.add('selected');
+    }
+    updateCart();
+  });
+});
+
+document.getElementById('cartReset').addEventListener('click', () => {
+  selected.clear();
+  document.querySelectorAll('.item.selected').forEach(el => el.classList.remove('selected'));
+  updateCart();
+});
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(btn.dataset.tab).classList.add('active');
+  document.getElementById('scrollArea').scrollTop = 0;
+});
+</script>
+</body>
+</html>
